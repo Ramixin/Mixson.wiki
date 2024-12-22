@@ -42,7 +42,7 @@ There are three methods for registering simple events:
 ```
 The `priority` determines when the event will be processed while resources are being loaded. See the "Priority" section.
 
-The `resourceId` is the identifier of the json file to be modified. Do *not* include the ".json" at the end. (Ex. the crossbow item model would be `Identifier.of("minecraft", "items/crossbow)`)
+The `resourceId` is the identifier of the json file to be modified. Do *not* include the ".json" at the end. (Ex. the crossbow item model would be `Identifier.of("minecraft", "items/crossbow")`)
 
 The `eventId` is the identifier used to differentiate which event threw an exception in the case that the event failed. Mixson does *not* check if multiple events have the same identifier. However, having multiple of the same ids is heavily discouraged for readability and the programmer's sanity.
 
@@ -91,7 +91,7 @@ The `AdvancedMixsonEvent` provides a hashmap with all references the event was d
 ```java
     JsonElement consume()
 ```
-This method will provide a copy of the referenced resource. Note that modifying the reference *will not* modify the resource. Also note that the `BuiltResourceReference` discards of the reference value once the method is called, and it is only replenished on the next reload cycle. If the method is called before the reference was provided the resource, the method will throw a `MixsonError`.
+This method will provide a copy of the referenced resource. Note that modifying the reference *will not* modify the resource. Also note that the `BuiltResourceReference` discards the reference value once the method is called, and it is only replenished on the next reload cycle. If the method is called before the reference was provided the resource, the method will throw a `MixsonError`.
 
 There is only one method for registering advanced events:
 ```java
@@ -102,7 +102,7 @@ There is only one method for registering advanced events:
 record ResourceReference(int priority, Identifier resourceId, Identifier referenceId) {}
 ```
 
-The `priority` acts just as the priority does for a normal event. **The priority of a reference MUST be less than the event's. If not, the reference will always fail**
+The `priority` acts just as the priority does for a normal event. **The priority of a reference MUST be less than the event's. If not, the reference will always fail**.
 
 The `resourceId` is the identifier for the resource that is to be referenced.
 
