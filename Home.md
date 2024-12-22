@@ -1,13 +1,14 @@
 # This wiki page is for version: V:0.0.5
 
 ## Table of Contents
-- How Events Are Handled
-    - Priority
-- Registering a Simple Event
-    - Example
-- Error Handling
-- Registering an Advanced Event
-- Removing Events
+- [How Events Are Handled](https://github.com/Ramixin/Mixson/wiki#how-events-are-handled)
+    - [Priority](https://github.com/Ramixin/Mixson/wiki#priority)
+- [Registering a Simple Event](https://github.com/Ramixin/Mixson/wiki#registering-a-simple-event)
+    - [Simple Example](https://github.com/Ramixin/Mixson/wiki#simple-example)
+- [Error Handling](https://github.com/Ramixin/Mixson/wiki#error-handling)
+- [Registering an Advanced Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-event)
+    - [Advanced Example](https://github.com/Ramixin/Mixson/wiki#advanced-example)
+- [Removing Events](https://github.com/Ramixin/Mixson/wiki#removing-events)
 
 ---
 
@@ -49,7 +50,7 @@ The `event` is an instance of the `SimpleMixsonEvent` to apply the desired modif
 
 The `failSilently` is used to handle what happens when an event fails. See the "Error Handling" section.
 
-### Example
+### Simple Example
 
 Below is an example event that changes the texture on the diamond chestplate to that of the netherite chestplate:
 ```java
@@ -107,7 +108,7 @@ The `resourceId` is the identifier for the resource that is to be referenced.
 
 The `referenceId` is the identifier used to get the `BuiltResourceReference` during the event's lifetime. It is also used for the error message in the case that the reference fails.
 
-### Example
+### Advanced Example
 
 Below is an example of an event that copies the texture from the diamond chestplate item model to the netherite chestplate item model:
 ```java
