@@ -198,6 +198,8 @@ Also like the simple creation register method, there is no priority parameter. I
 
 This event will create an item model for `modid:bismuth_axe` based off of the model 'models/item/iron_axe':
 ```java
+Identifier bismuthReference = Identifier.of("modid:bismuth_reference");
+
 Mixson.registerCreationEvent(
         Identifier.ofVanilla("models/item/iron_axe"),
         Identifier.of("modid", "models/item/bismuth_axe"),
