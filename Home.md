@@ -1,13 +1,17 @@
-# This wiki page is for version: V:0.0.5
+# This wiki page is for version: V:0.0.6
 
 ## Table of Contents
 - [How Events Are Handled](https://github.com/Ramixin/Mixson/wiki#how-events-are-handled)
     - [Priority](https://github.com/Ramixin/Mixson/wiki#priority)
-- [Registering a Simple Event](https://github.com/Ramixin/Mixson/wiki#registering-a-simple-event)
-    - [Simple Example](https://github.com/Ramixin/Mixson/wiki#simple-example)
+- [Registering a Modification Event](https://github.com/Ramixin/Mixson/wiki#registering-a-modification-event)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#modification-example)
 - [Error Handling](https://github.com/Ramixin/Mixson/wiki#error-handling)
-- [Registering an Advanced Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-event)
-    - [Advanced Example](https://github.com/Ramixin/Mixson/wiki#advanced-example)
+- [Registering an Advanced Modification Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-modification-event)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-example)
+- [Registering a Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-a-creation-event)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#modification-example)
+- [Registering an Advanced Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-creation-event)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-creation-example)
 - [Removing Events](https://github.com/Ramixin/Mixson/wiki#removing-events)
 
 ---
@@ -20,25 +24,25 @@ Unlike Mixins, Mixson events are only run when the given resource the event is t
 Each event has a priority value to specify how early in the resource type loading the event should be run. The default priority is `1000` and is represented as an `int`. Events with a lower priority value will be run before events with a higher priority value. 
 
 
-## Registering a Simple Event
+## Registering a Modification Event
 
 All methods for registering Mixson events are found in the `Mixson` class. Simple events leverage the `SimpleMixsonEvent` functional interface which is defined as below: 
 ```java
-public interface SimpleMixsonEvent extends MixsonEvent {
+public interface ModificationEvent extends MixsonEventTypes.Modification {
 
     JsonElement run(JsonElement elem);
 
 }
 ```
-The `MixsonEvent` interface is used internally by Mixson and is not for use by the user. The `run` method will provide the `JsonElement` of the requested Resource. The event is expected to return the *provided* resource with the modifications made. If the modifications causes the file to be malformed in the eyes of Minecraft, the event will throw a `MixsonError`.
+The `MixsonEventTypes` interface is used internally by Mixson and is not for use by the user. The `run` method will provide the `JsonElement` of the requested Resource. The event is expected to return the *provided* resource with the modifications made. If the modifications causes the file to be malformed in the eyes of Minecraft, the event will throw a `MixsonError`.
 
 There are three methods for registering simple events:
 ```java
-    void registerModificationEvent(Identifier resourceId, Identifier eventId, SimpleMixsonEvent event)
+    void registerModificationEvent(Identifier resourceId, Identifier eventId, ModificationEvent event)
 
-    void registerModificationEvent(int priority, Identifier resourceId, Identifier eventId, SimpleMixsonEvent event)
+    void registerModificationEvent(int priority, Identifier resourceId, Identifier eventId, ModificationEvent event)
 
-    void registerModificationEvent(int priority, Identifier resourceId, Identifier eventId, SimpleMixsonEvent event, boolean failSilently)
+    void registerModificationEvent(int priority, Identifier resourceId, Identifier eventId, AdvancedModificationEvent event, boolean failSilently)
 ```
 The `priority` determines when the event will be processed while resources are being loaded. See the "Priority" section.
 
@@ -46,11 +50,11 @@ The `resourceId` is the identifier of the json file to be modified. Do *not* inc
 
 The `eventId` is the identifier used to differentiate which event threw an exception in the case that the event failed. Mixson does *not* check if multiple events have the same identifier. However, having multiple of the same ids is heavily discouraged for readability and the programmer's sanity.
 
-The `event` is an instance of the `SimpleMixsonEvent` to apply the desired modifications.
+The `event` is an instance of the `ModificationEvent` to apply the desired modifications.
 
 The `failSilently` is used to handle what happens when an event fails. See the "Error Handling" section.
 
-### Simple Example
+### Modification Example
 
 Below is an example event that changes the texture on the diamond chestplate to that of the netherite chestplate:
 ```java
@@ -73,19 +77,19 @@ This message will be followed by the full error stack trace as well as the excep
 
 However, the error can be sent to the log without the exception if the event was registered with the `failSilently` parameter set to true. Note that this will only work if the error is in the application of the modification. If the modification causes MC to fail decoding the file, an error will still be thrown.
 
-## Registering an Advanced Event
+## Registering an Advanced Modification Event
 
 Advanced Events leverage the referencing system so that other resources can be a part of the modification of another. One example of this would be an event that references the diamond chestplate for modifying the netherite chestplate. If the event copies the 'textures' properties from the reference, even if the diamond chestplate model is changed, the netherite chestplate will be an exact copy.
 
-To begin, the `AdvancedMixinEvent` interface is defined as follows:
+To begin, the `AdvancedModificationEvent` interface is defined as follows:
 ```java
-public interface AdvancedMixsonEvent extends MixsonEvent {
+public interface AdvancedModificationEvent extends MixsonEventTypes.Modification {
 
     JsonElement run(JsonElement elem, HashMap<Identifier, BuiltResourceReference> references);
 
 }
 ```
-The `AdvancedMixsonEvent` provides a hashmap with all references the event was defined to carry. 
+The `AdvancedModificationEvent` provides a hashmap with all references the event was defined to carry. 
 
 `BuiltResourceReference`s have one method made available to the user:
 ```java
@@ -93,9 +97,9 @@ The `AdvancedMixsonEvent` provides a hashmap with all references the event was d
 ```
 This method will provide a copy of the referenced resource. Note that modifying the reference *will not* modify the resource. Also note that the `BuiltResourceReference` discards the reference value once the method is called, and it is only replenished on the next reload cycle. If the method is called before the reference was provided the resource, the method will throw a `MixsonError`.
 
-There is only one method for registering advanced events:
+There is only one method for registering advanced modification events:
 ```java
-    void registerModificationEvent(int priority, Identifier resourceId, Identifier eventId, AdvancedMixsonEvent event, boolean silentlyFail, ResourceReference... references)
+    void registerModificationEvent(int priority, Identifier resourceId, Identifier eventId, AdvancedModificationEvent event, boolean silentlyFail, ResourceReference... references)
 ```
 `ResourceReference` is a public record for the user to instantiate when wanting to create a reference for their event. The definition is as follows:
 ```java
@@ -106,9 +110,9 @@ The `priority` acts just as the priority does for a normal event. **The priority
 
 The `resourceId` is the identifier for the resource that is to be referenced.
 
-The `referenceId` is the identifier used to get the `BuiltResourceReference` during the event's lifetime. It is also used for the error message in the case that the reference fails.
+The `referenceId` is the identifier used to get the `BuiltResourceReference` during the event's lifetime. It is also used for the error message in the case that the reference fails. **If multiple references have the same id, they will overwrite one another**.
 
-### Advanced Example
+### Advanced Modification Example
 
 Below is an example of an event that copies the texture from the diamond chestplate item model to the netherite chestplate item model:
 ```java
@@ -127,6 +131,86 @@ Mixson.registerModificationEvent(
         new ResourceReference(900, Identifier.ofVanilla("models/item/diamond_chestplate"), referenceId)
 );
 ```
+
+## Registering a Simple Creation Event
+
+Creation Events insert resources as if they were loaded like a normal json file. Creation events attach themselves to another resource to know when to run.
+
+The simple variation uses the `CreationEvent` which is defined as below:
+```java
+public interface CreationEvent extends MixsonEventTypes.Creation {
+
+    JsonElement run();
+
+}
+```
+The interface does not provide anything. Instead, it is expected to return the json file to be inserted as a new resource. 
+
+There is one method for registering a simple creation event: 
+```java
+    void registerCreationEvent(Identifier associatedResourceId, Identifier resourceId, final CreationEvent event, boolean silentlyFail)
+```
+Creation events do not take in priority values. They will always have a priority value of `1000`, or the default value.
+
+The `associatedResourceId` is the identifier to the resource the event will attach itself to. The event will only run if this resource is found.
+
+The `resourceId` is the name of the newly created resource. This will be used by Minecraft to identify the resource.
+
+### Creation Example 
+
+This event will create an item model for `modid:bismuth_axe` when the iron axe is discovered:
+```java
+Mixson.registerCreationEvent(
+        Identifier.ofVanilla("models/item/iron_axe"),
+        Identifier.of("modid", "models/item/bismuth_axe"),
+        () -> {
+            return JsonParser.parseString("""
+                    {
+                      "parent": "minecraft:item/handheld",
+                      "textures": {
+                        "layer0": "minecraft:item/bismuth_axe"
+                      }
+                    }""");
+        },
+        false
+);
+```
+
+## Registering an Advanced Creation Event
+
+The `AdvancedCreationEvent` is defined as follows:
+```java
+public interface AdvancedCreationEvent extends MixsonEventTypes.Creation {
+
+    JsonElement run(HashMap<Identifier, BuiltResourceReference> references);
+
+}
+```
+The method provides a hashmap of references just like `AdvancedModificationEvent`.
+
+Like the simple variation, there is only one method for registering the event:
+```java
+void registerCreationEvent(Identifier associatedResourceId, Identifier resourceId, final AdvancedCreationEvent event, boolean silentlyFail, final ResourceReference... references)
+```
+Also like the simple creation register method, there is no priority parameter. Instead, the event will take on the highest priority value of the given references.
+
+### Advanced Creation Example
+
+This event will create an item model for `modid:bismuth_axe` based off of the model 'models/item/iron_axe':
+```java
+Mixson.registerCreationEvent(
+        Identifier.ofVanilla("models/item/iron_axe"),
+        Identifier.of("modid", "models/item/bismuth_axe"),
+        (references) -> {
+            JsonObject axe = references.get(bismuthReference).consume().getAsJsonObject();
+            axe.getAsJsonObject("textures").addProperty("layer0", "modid:item/bismuth_axe");
+            return axe;
+        },
+        false,
+        new ResourceReference(1000, Identifier.ofVanilla("models/item/iron_axe"), bismuthReference)
+);
+```
+
 
 ## Removing Events
 
