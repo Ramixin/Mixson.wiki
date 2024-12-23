@@ -7,9 +7,9 @@
     - [Example](https://github.com/Ramixin/Mixson/wiki#modification-example)
 - [Error Handling](https://github.com/Ramixin/Mixson/wiki#error-handling)
 - [Registering an Advanced Modification Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-modification-event)
-    - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-example)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-modification-example)
 - [Registering a Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-a-creation-event)
-    - [Example](https://github.com/Ramixin/Mixson/wiki#modification-example)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#creation-example)
 - [Registering an Advanced Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-creation-event)
     - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-creation-example)
 - [Removing Events](https://github.com/Ramixin/Mixson/wiki#removing-events)
@@ -26,7 +26,7 @@ Each event has a priority value to specify how early in the resource type loadin
 
 ## Registering a Modification Event
 
-All methods for registering Mixson events are found in the `Mixson` class. Simple events leverage the `SimpleMixsonEvent` functional interface which is defined as below: 
+All methods for registering Mixson events are found in the `Mixson` class. Simple events leverage the `ModificationEvent` functional interface which is defined as below: 
 ```java
 public interface ModificationEvent extends MixsonEventTypes.Modification {
 
@@ -132,7 +132,7 @@ Mixson.registerModificationEvent(
 );
 ```
 
-## Registering a Simple Creation Event
+## Registering a Creation Event
 
 Creation Events insert resources as if they were loaded like a normal json file. Creation events attach themselves to another resource to know when to run.
 
