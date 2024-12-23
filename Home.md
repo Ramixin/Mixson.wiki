@@ -1,5 +1,14 @@
 # This wiki page is for version: V:0.0.6
 
+## Notes on Code Snippets
+
+This wiki was written using the Yarn mappings for Fabric. All entries are still valid for NeoForge, but need slight translations instead of direct copy and pasting.
+
+Here are some notable translations:
+| Yarn Name       | Parchment Name     |
+|-----------------|--------------------|
+| `Identifier`    | `ResourceLocation` |
+
 ## Table of Contents
 - [How Events Are Handled](https://github.com/Ramixin/Mixson/wiki#how-events-are-handled)
     - [Priority](https://github.com/Ramixin/Mixson/wiki#priority)
