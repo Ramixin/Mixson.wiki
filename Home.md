@@ -1,5 +1,16 @@
 # This wiki page is for version: V:0.0.6
 
+## Supported MC Versions
+
+| MC Version    | Fabric Version  | NeoForge Version |
+|---------------|-----------------|------------------|
+| 1.21.4        | ✅ `v0.1.0`      | ✅ `v0.1.0`       |
+| 1.21 - 1.21.3 | ✅ `v0.1.0`      | ❌  Incompatible  |
+| < 1.21        | ❌  Incompatible | ❌  Incompatible  |
+
+Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
+That means no new content was added, and the new version was just a hotfix for that branch of the repo.
+
 ## Notes on Code Snippets
 
 This wiki was written using the Yarn mappings for Fabric. All entries are still valid for NeoForge, but need slight translations instead of direct copy and pasting.
