@@ -1,4 +1,4 @@
-# This wiki page is for version: V:0.0.6
+# This wiki page is for version: V:0.1.0
 
 ## Supported MC Versions
 
@@ -16,9 +16,11 @@ That means no new content was added, and the new version was just a hotfix for t
 This wiki was written using the Yarn mappings for Fabric. All entries are still valid for NeoForge, but need slight translations instead of direct copy and pasting.
 
 Here are some notable translations:
-| Yarn Name       | Parchment Name     |
-|-----------------|--------------------|
-| `Identifier`    | `ResourceLocation` |
+| Yarn Name         | Parchment Name            |
+|-------------------|---------------------------|
+| `Identifier`      | `ResourceLocation`        |
+| `.ofVanilla()`    | `.withDefaultNamespace()` |
+| `.of()`           | `.parse()`                |
 
 ## Table of Contents
 - [How Events Are Handled](https://github.com/Ramixin/Mixson/wiki#how-events-are-handled)
@@ -32,6 +34,10 @@ Here are some notable translations:
     - [Example](https://github.com/Ramixin/Mixson/wiki#creation-example)
 - [Registering an Advanced Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-creation-event)
     - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-creation-example)
+- [Registering a Deletion Event](https://github.com/Ramixin/Mixson/wiki#registering-a-deletion-event)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#deletion-example)
+- [Registering an Advanced Deletion Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-deletion-event)
+    - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-deletion-example)
 - [Removing Events](https://github.com/Ramixin/Mixson/wiki#removing-events)
 
 ---
@@ -115,7 +121,7 @@ The `AdvancedModificationEvent` provides a hashmap with all references the event
 ```java
     JsonElement consume()
 ```
-This method will provide a copy of the referenced resource. Note that modifying the reference *will not* modify the resource. Also note that the `BuiltResourceReference` discards the reference value once the method is called, and it is only replenished on the next reload cycle. If the method is called before the reference was provided the resource, the method will throw a `MixsonError`.
+This method will provide a copy of the referenced resource. Note that modifying the reference *will not* modify the resource. Also note that the `BuiltResourceReference` discards the reference value once the method is called, and it is only replenished on the next reload cycle. If the method is called before the reference was provided the resource, the method will throw a `MixsonError`. An event can also have references to the same file it is attempting to change.
 
 There is only one method for registering advanced modification events:
 ```java
@@ -232,7 +238,76 @@ Mixson.registerCreationEvent(
         new ResourceReference(1000, Identifier.ofVanilla("models/item/iron_axe"), bismuthReference)
 );
 ```
+## Registering a Deletion Event
 
+To put it simply, deletion events remove resources discovered by Minecraft before they are read. It is highly suggested that these events be used sparingly since they overwrite an modifications made to the resource or any that would have been applied. If the goal is to overwrite the resource, the preferred method would be using a modification event and not returning the provided JsonElement.
+
+With that said, the `DeletionEvent` interface is defined as follows:
+```java
+public interface DeletionEvent extends MixsonEventTypes.Deletion {
+    
+    boolean run();
+    
+}
+```
+Just as with the creation events, the method does not provide any parameters. The method is expected to return a boolean as to whether the resource is to be deleted. Returning `true` will remove the resource while `false` will cancel the deletion.
+
+There is only one method provided for registering Deletion Events:
+```java
+    void registerDeletionEvent(int priority, Identifier resourceId, Identifier eventId, final DeletionEvent event, boolean silentlyFail)
+```
+The `resourceId` is the resource file that is up for deletion.
+
+### Deletion Event Example
+
+This event will delete the item model for `othermodid:bismuth_axe` unconditionally:
+```java
+Mixson.registerDeletionEvent(
+        Mixson.DEFAULT_PRIORITY,
+        Identifier.of("othermodid", "models/item/bismuth_axe"),
+        Identifier.of("modid", "testevent"),
+        () -> true,
+        false
+);
+```
+
+## Registering an Advanced Deletion Event
+
+Once again, the advanced variation provides a map of references declared with the event.
+
+the interface below is `AdvancedDeletionEvent`:
+```java
+public interface AdvancedDeletionEvent extends MixsonEventTypes.Deletion {
+    
+    boolean run(HashMap<Identifier, BuiltResourceReference> references);
+    
+}
+```
+The interface follows the same principles as `DeletionEvent`
+
+There is only one method provided for registering Advanced Deletion Events:
+```java
+    void registerDeletionEvent(int priority, Identifier resourceId, Identifier eventId, final AdvancedDeletionEvent event, boolean silentlyFail, final ResourceReference... references)
+```
+
+### Advanced Deletion Event Example
+
+This event will delete the item model for `othermodid:bismuth_axe` if the boolean field `delete` in the resource `modid:should_delete` is set to true:
+```java
+Mixson.registerDeletionEvent(
+        Mixson.DEFAULT_PRIORITY,
+        Identifier.of("othermodid", "models/item/bismuth_axe"),
+        Identifier.of("modid", "testevent"),
+        (references) -> {
+            JsonElement referenceFile = references.get(deletionReference).consume();
+            if(!(referenceFile instanceof JsonObject object)) return false;
+            if(!object.has("delete")) return false;
+            return object.get("delete").getAsBoolean();
+        },
+        false,
+        new ResourceReference(900, Identifier.of("modid", "should_delete"), deletionReference)
+);
+```
 
 ## Removing Events
 
