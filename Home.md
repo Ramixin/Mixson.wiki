@@ -1,15 +1,19 @@
-# This wiki page is for version: V:0.1.0
+# This wiki page is for version: V:0.1.1
 
 ## Supported MC Versions
 
 | MC Version    | Fabric Version  | NeoForge Version                   |
 |---------------|-------------------------|----------------------------|
-| 1.21.4        | ✅ `v0.1.0-fabric`      | ✅ `v0.1.0-neoforge`       |
-| 1.21 - 1.21.3 | ✅ `v0.1.0-fabric`      | ❌  Incompatible           |
+| 1.21.4        | ✅ `v0.1.1-fabric`      | ✅ `v0.1.1-neoforge`       |
+| 1.21 - 1.21.3 | ✅ `v0.1.1-fabric`      | ❌  Incompatible           |
 | < 1.21        | ❌  Incompatible        | ❌  Incompatible           |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
 That means no new content was added, and the new version was just a hotfix for that branch of the repo.
+
+## Notes on the Format of the Wiki Page
+
+This page is designed to inform the user about how to use Mixson, not to hit a word limit. Parameters and other features are not re-explained in each section. It is highly suggested to read the entire wiki page up to your desired section to fully understand the scope of it.
 
 ## Notes on Code Snippets
 
@@ -39,6 +43,7 @@ Here are some notable translations:
 - [Registering an Advanced Deletion Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-deletion-event)
     - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-deletion-example)
 - [Removing Events](https://github.com/Ramixin/Mixson/wiki#removing-events)
+- [Changelog](https://github.com/Ramixin/Mixson/wiki#changelog)
 
 ---
 
@@ -56,7 +61,7 @@ All methods for registering Mixson events are found in the `Mixson` class. Simpl
 ```java
 public interface ModificationEvent extends MixsonEventTypes.Modification {
 
-    JsonElement run(JsonElement elem);
+    @NotNull JsonElement run(JsonElement elem);
 
 }
 ```
@@ -111,7 +116,7 @@ To begin, the `AdvancedModificationEvent` interface is defined as follows:
 ```java
 public interface AdvancedModificationEvent extends MixsonEventTypes.Modification {
 
-    JsonElement run(JsonElement elem, HashMap<Identifier, BuiltResourceReference> references);
+    @NotNull JsonElement run(JsonElement elem, HashMap<Identifier, BuiltResourceReference> references);
 
 }
 ```
@@ -166,11 +171,11 @@ The simple variation uses the `CreationEvent` which is defined as below:
 ```java
 public interface CreationEvent extends MixsonEventTypes.Creation {
 
-    JsonElement run();
+    @Nullable JsonElement run();
 
 }
 ```
-The interface does not provide anything. Instead, it is expected to return the json file to be inserted as a new resource. 
+The interface does not provide anything. Instead, it is expected to return the json file to be inserted as a new resource. The creation events are the only events that are allowed to return the value of `null`. If such a value is returned, the event is canceled and no resource is made.
 
 There is one method for registering a simple creation event: 
 ```java
@@ -208,7 +213,7 @@ The `AdvancedCreationEvent` is defined as follows:
 ```java
 public interface AdvancedCreationEvent extends MixsonEventTypes.Creation {
 
-    JsonElement run(HashMap<Identifier, BuiltResourceReference> references);
+    @Nullable JsonElement run(HashMap<Identifier, BuiltResourceReference> references);
 
 }
 ```
@@ -318,3 +323,46 @@ To remove a declared event, use the following method:
 The method takes in the event id given to the event when it was declared and returns a boolean.
 The returned boolean, if true, means an event was found and removed or could not be found if false.
 
+---
+
+## Changelog
+
+### V:0.1.1
+- Added creation event canceling with null returns
+- Added Beta Feature: debugging system
+
+### V:0.1.0
+- Added deletion events
+- Fixed misleading error messages for modification events
+
+### V:0.0.6.1 (Fabric HotFix)
+- Fixed Advanced Creation events always failing with 2+ references
+
+### V:0.0.6
+- Moved event type marker interfaces into single interface `MixsonEventTypes`
+- Added creation events
+- Renamed Mixson events to modification events
+- Fixed events for specific resource types running twice
+
+### V:0.0.5
+- Added resource referencing to events
+- Added deterministic loading order for events of the same priority
+- Moved `Mixson` inner classes to separate files
+- Fixed mod icon size (fabric)
+
+### V:0.0.4
+- Added method for removing registered events
+- Added single file resources to resource discovery
+
+### V:0.0.3
+- Optimized event searching
+- Updated access modifier for `AssociatedMixsonEvent`
+- Added silent failing for events
+
+### V:0.0.2
+- Added files in the data folder to resource discovery
+- Fixed event holder only being able to hold one event per priority value
+- Fixed jank method of deserializing the JSON file
+
+### V:0.0.1 (Cannot be built)
+- Added Mixson events
