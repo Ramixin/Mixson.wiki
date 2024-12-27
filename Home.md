@@ -13,7 +13,7 @@ That means no new content was added, and the new version was just a hotfix for t
 
 ## Notes on the Format of the Wiki Page
 
-This page is designed to inform the user about how to use Mixson, not to hit a word limit. Parameters and other features are not re-explained in each section. It is highly suggested to read the entire wiki page up to your desired section to fully understand the scope of it.
+This page is designed to inform the user about how to use Mixson, not to hit a word limit. Parameters and other features are not re-explained in each section. It is highly suggested to read the entire wiki page up to your desired section to fully understand the scope of it. The wiki page will also always reflect the features of the most recent release. If the user wishes to use an older version, refer to the changelog to see what features are not available.
 
 ## Notes on Code Snippets
 
