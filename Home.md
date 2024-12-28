@@ -4,8 +4,8 @@
 
 | MC Version    | Fabric Version  | NeoForge Version                   |
 |---------------|-------------------------|----------------------------|
-| 1.21.4        | ✅ `v0.1.1-fabric`      | ✅ `v0.1.1-neoforge`       |
-| 1.21 - 1.21.3 | ✅ `v0.1.1-fabric`      | ❌  Incompatible           |
+| 1.21.4        | ✅ `v0.1.2-fabric`      | ✅ `v0.1.2-neoforge`       |
+| 1.21 - 1.21.3 | ✅ `v0.1.2-fabric`      | ❌  Incompatible           |
 | < 1.21        | ❌  Incompatible        | ❌  Incompatible           |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
