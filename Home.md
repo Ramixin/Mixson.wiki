@@ -43,6 +43,7 @@ Here are some notable translations:
 - [Registering an Advanced Deletion Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-deletion-event)
     - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-deletion-example)
 - [Removing Events](https://github.com/Ramixin/Mixson/wiki#removing-events)
+- [Debugging](https://github.com/Ramixin/Mixson/wiki#debugging)
 - [Changelog](https://github.com/Ramixin/Mixson/wiki#changelog)
 
 ---
@@ -322,6 +323,50 @@ To remove a declared event, use the following method:
 ```
 The method takes in the event id given to the event when it was declared and returns a boolean.
 The returned boolean, if true, means an event was found and removed or could not be found if false.
+
+## Debugging
+
+With all of those events, it can become difficult to make sure everything is running as intended. There are three debug states for Mixson which are stored as the enum `DebugMode` inside of `Mixson`:
+```java
+enum DebugMode {
+    OFF,
+    LOG,
+    EXPORT
+}
+```
+To change the state of Mixson, use the following method:
+```java
+    void setDebugMode(Mixson.DebugMode debugMode)
+```
+Note that the debug state is applied to all events, not just the events in the mod that Mixson was bundled with. How Mixson responds to a state is dependent on the ordinal of the state, not just the state itself. This means that setting the state to the value with than ordinal of 2 will also inherit the behaviors of the first and second ordinals.
+
+### OFF
+this is the default state. No information is extra information is displayed.
+
+### LOG
+this state sends extra information to the log. There will be two message types, registering and running. Registering messages are sent when an event is registered. It will output the type of event, `eventId`, `resourceId`, and `priority`. Running messages are sent when an event finds its associated resource and attempts to run. This message does *not* indicate anything about the success or output of the event. The message will output the general type of event, `eventId`, and `resourceId`. In this case, "general type" is referring to how both `AdvancedModificationEvent` and `ModificationEvent` are of type `MixsonEventTypes.Modification`. The running messages cannot display whether an event is being run with advanced references.
+
+#### LOG Examples
+Registering Message
+```
+(Mixson) Registering Advanced Modification Event 'testmod:testevent' on resource 'minecraft:models/item/netherite_chestplate' with priority 1000
+```
+Running Message
+```'
+(Mixson) Running Modification Event 'testmod:testevent.json' on resource 'minecraft:models/item/netherite_chestplate.json'
+```
+
+### EXPORT
+this state will save a copy of a resource after each event associated with it runs. These copies are saved to the `.mixson` inside of the Minecraft game directory. Inside this directory will be directories. These directories will be named the resource that at least one event was associated with. Inside of these directories will be the individual json files for each event.
+
+#### EXPORT Example
+In this example, it will be assumed that there are two events associated with `minecraft:models/item/iron_chestplate`. Their ids will be `modid:testevent` and `secondid:otherevent`. The follow is a visual of the folder path:
+```
+- .mixson
+  \ minecraft~models-item-iron_chestplate
+    | modid~testevent.json
+    \ secondid~otherevent.json
+```
 
 ---
 
