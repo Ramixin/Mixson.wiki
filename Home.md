@@ -1,4 +1,4 @@
-# This wiki page is for version: V:0.1.1
+# This wiki page is for version: V:0.1.2
 
 ## Supported MC Versions
 
