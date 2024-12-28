@@ -372,6 +372,9 @@ In this example, it will be assumed that there are two events associated with `m
 
 ## Changelog
 
+### **V:0.1.2**
+- Added methods for debugging
+
 ### V:0.1.1
 - Added creation event canceling with null returns
 - Added Beta Feature: debugging system
