@@ -4,8 +4,8 @@
 
 | MC Version    | Quilt Version    | Fabric Version    | NeoForge Version    |
 |---------------|------------------|-------------------|---------------------|
-| 1.21.4        | ✅ `v0.1.3-quilt` | ✅ `v0.1.3-fabric` | ✅ `v0.1.3-neoforge` |
-| 1.21 - 1.21.3 | ✅ `v0.1.3-quilt` | ✅ `v0.1.3-fabric` | ❌  Incompatible     |
+| 1.21.4        | ✅ `v0.1.3-quilt` | ✅ `v0.1.3.1-fabric` | ✅ `v0.1.3-neoforge` |
+| 1.21 - 1.21.3 | ✅ `v0.1.3-quilt` | ✅ `v0.1.3.1-fabric` | ❌  Incompatible     |
 | 1.20 - 1.20.6 | ✅ `v0.1.3-quilt` | ❌  Incompatible   | ❌  Incompatible     |
 | < 1.20        | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible     |
 
