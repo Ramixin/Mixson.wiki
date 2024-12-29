@@ -1,15 +1,58 @@
-# This wiki page is for version: V:0.1.2
+# This wiki page is for version: V:0.1.3
 
 ## Supported MC Versions
 
-| MC Version    | Fabric Version  | NeoForge Version                   |
-|---------------|-------------------------|----------------------------|
-| 1.21.4        | ✅ `v0.1.2-fabric`      | ✅ `v0.1.2-neoforge`       |
-| 1.21 - 1.21.3 | ✅ `v0.1.2-fabric`      | ❌  Incompatible           |
-| < 1.21        | ❌  Incompatible        | ❌  Incompatible           |
+| MC Version    | Quilt Version    | Fabric Version    | NeoForge Version    |
+|---------------|------------------|-------------------|---------------------|
+| 1.21.4        | ✅ `v0.1.3-quilt` | ✅ `v0.1.3-fabric` | ✅ `v0.1.3-neoforge` |
+| 1.21 - 1.21.3 | ✅ `v0.1.3-quilt` | ✅ `v0.1.3-fabric` | ❌  Incompatible     |
+| 1.20 - 1.20.6 | ✅ `v0.1.3-quilt` | ❌  Incompatible   | ❌  Incompatible     |
+| < 1.20        | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible     |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
 That means no new content was added, and the new version was just a hotfix for that branch of the repo.
+
+## Notes on specific Loaders
+
+### Fabric
+
+There are no notes for fabric users.
+
+### NeoForge
+
+This wiki was written using the Yarn mappings for Fabric. Please see the section "Notes on Code Snippets."
+
+### Quilt
+
+As stated in the NeoForge section above, this wiki was written with the Yarn mappings, so please see the section "Notes on Code Snippets."
+Also, due to how slow Quilt is to load their entrypoints, Mixson events should not be registered in the `ModInitializer` entrypoint. Instead,
+Mixson provides an entrypoint through the interface `MixsonInitializer` which runs at the proper time.
+
+Example entrypoint:
+```java
+public class TestModInitializer implements MixsonInitializer {
+
+    @Override
+    public void onInitialize(ModContainer mod) {
+        // Register events here
+    }
+}
+
+```
+Note that there is nothing special about this entrypoint other than its timing, so anything can be used in this entrypoint for early loading
+
+These entrypoints are put in the `quilt.mod.json` like any other:
+```json
+{
+  "schema_version": 1,
+  "quilt_loader": {
+    ...
+    "entrypoints": {
+      "mixson": "net.ramixin.mixson.TestModInitializer"
+    },
+    ...
+}
+```
 
 ## Notes on the Format of the Wiki Page
 
@@ -53,12 +96,12 @@ Here are some notable translations:
 Unlike Mixins, Mixson events are only run when the given resource the event is targeting is being loaded. Examples of those times would be on world load, on /reload, and on F3+T. This means that events are not necessarily run in the order they are defined if they are for different resource locations (Ex. 'models/item/crossbow' and 'enchantment/multishot').
 
 ### Priority
-Each event has a priority value to specify how early in the resource type loading the event should be run. The default priority is `1000` and is represented as an `int`. Events with a lower priority value will be run before events with a higher priority value. 
+Each event has a priority value to specify how early in the resource type loading the event should be run. The default priority is `1000` and is represented as an `int`. Events with a lower priority value will be run before events with a higher priority value.
 
 
 ## Registering a Modification Event
 
-All methods for registering Mixson events are found in the `Mixson` class. Simple events leverage the `ModificationEvent` functional interface which is defined as below: 
+All methods for registering Mixson events are found in the `Mixson` class. Simple events leverage the `ModificationEvent` functional interface which is defined as below:
 ```java
 public interface ModificationEvent extends MixsonEventTypes.Modification {
 
@@ -121,7 +164,7 @@ public interface AdvancedModificationEvent extends MixsonEventTypes.Modification
 
 }
 ```
-The `AdvancedModificationEvent` provides a hashmap with all references the event was defined to carry. 
+The `AdvancedModificationEvent` provides a hashmap with all references the event was defined to carry.
 
 `BuiltResourceReference`s have one method made available to the user:
 ```java
@@ -178,7 +221,7 @@ public interface CreationEvent extends MixsonEventTypes.Creation {
 ```
 The interface does not provide anything. Instead, it is expected to return the json file to be inserted as a new resource. The creation events are the only events that are allowed to return the value of `null`. If such a value is returned, the event is canceled and no resource is made.
 
-There is one method for registering a simple creation event: 
+There is one method for registering a simple creation event:
 ```java
     void registerCreationEvent(Identifier associatedResourceId, Identifier resourceId, final CreationEvent event, boolean silentlyFail)
 ```
@@ -188,7 +231,7 @@ The `associatedResourceId` is the identifier to the resource the event will atta
 
 The `resourceId` is the name of the newly created resource. This will be used by Minecraft to identify the resource.
 
-### Creation Example 
+### Creation Example
 
 This event will create an item model for `modid:bismuth_axe` when the iron axe is discovered:
 ```java
@@ -372,7 +415,10 @@ In this example, it will be assumed that there are two events associated with `m
 
 ## Changelog
 
-### **V:0.1.2**
+### **V:0.1.3**
+- Removed internal reference events from being exported with the EXPORT debug mode
+
+### V:0.1.2
 - Added methods for debugging
 
 ### V:0.1.1
