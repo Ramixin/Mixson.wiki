@@ -1,13 +1,14 @@
-# This wiki page is for version: V:0.1.3
+# This wiki page is for version: V:0.1.4
 
 ## Supported MC Versions
 
-| MC Version    | Quilt Version    | Fabric Version    | NeoForge Version    |
-|---------------|------------------|-------------------|---------------------|
-| 1.21.4        | ✅ `v0.1.3-quilt` | ✅ `v0.1.3.1-fabric` | ✅ `v0.1.3-neoforge` |
-| 1.21 - 1.21.3 | ✅ `v0.1.3-quilt` | ✅ `v0.1.3.1-fabric` | ❌  Incompatible     |
-| 1.20 - 1.20.6 | ✅ `v0.1.3-quilt` | ❌  Incompatible   | ❌  Incompatible     |
-| < 1.20        | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible     |
+| MC Version      | Quilt Version    | Fabric Version    | NeoForge Version     |
+|-----------------|------------------|-------------------|----------------------|
+| 1.21.4          | ✅ `v0.1.4-quilt` | ✅ `v0.1.4-fabric` | ✅ `v0.1.4-neoforge`  |
+| 1.21.1 - 1.21.3 | ✅ `v0.1.4-quilt` | ✅ `v0.1.4-fabric` | ✅  `v0.1.4-neoforge` |
+| 1.21            | ✅ `v0.1.4-quilt` | ✅ `v0.1.4-fabric` | ❌  Incompatible      |
+| 1.20 - 1.20.6   | ✅ `v0.1.4-quilt` | ❌  Incompatible   | ❌  Incompatible      |
+| < 1.20          | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible      |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
 That means no new content was added, and the new version was just a hotfix for that branch of the repo.
@@ -109,7 +110,7 @@ public interface ModificationEvent extends MixsonEventTypes.Modification {
 
 }
 ```
-The `MixsonEventTypes` interface is used internally by Mixson and is not for use by the user. The `run` method will provide the `JsonElement` of the requested Resource. The event is expected to return the *provided* resource with the modifications made. If the modifications causes the file to be malformed in the eyes of Minecraft, the event will throw a `MixsonError`.
+All types of events provided by Mixson extend the `MixsonEventTypes.BaseEvent` interface. That tidbit is important later. The `run` method will provide the `JsonElement` of the requested Resource. The event is expected to return the *provided* resource with the modifications made. If the modifications causes the file to be malformed in the eyes of Minecraft, the event will throw a `MixsonError`.
 
 There are three methods for registering simple events:
 ```java
@@ -204,6 +205,64 @@ Mixson.registerModificationEvent(
         },
         false,
         new ResourceReference(900, Identifier.ofVanilla("models/item/diamond_chestplate"), referenceId)
+);
+```
+
+## Using ordinals
+Not all resource types are susceptible to a broad event. For instance, tags (like `#axes`) can have multiple files
+declared for the same identifier. To fix this, events can declare an ordinal value.
+
+Below is the definition of `MixsonEventTypes.BaseEvent`:
+```java
+interface BaseEvent<T> {
+    default int ordinal() {
+        return -1;
+    }
+
+    String getName();
+
+    T runEvent(AssociatedMixsonEvent event, JsonElement elem, HashMap<ResourceLocation, BuiltResourceReference> references);
+}
+```
+The only method that will be used in this section is `BaseEvent#ordinal`. `BaseEvent#getName` can be used for debugging
+which is discussed in a different section while `BaseEvent#runEvent` is used internally and not for the user.
+
+The ordinal value specifies which resource from a list of resources under the same identifier gets the event applied to.
+As seen, the default ordinal value is `-1`, which means that the event is run on all resources of the given identifier.
+
+The order in which resources are processes is determined by their priority in the resourcepack / datapack selector menu.
+For mods, the order is determined by when the mod is loaded. Ordinals should only be used when attempting to avoid errors
+since they are unreliable when more content is added. The first resource (at ordinal `0`) will always be the resource 
+provided by Minecraft.
+
+### Ordinal Example
+This example uses a modification event to modify only the first instance of `tags/item/axes` by removing the entry for
+`minecraft:diamond_axe`:
+```java
+Mixson.registerModificationEvent(
+    ResourceLocation.ofVanilla("tags/item/axes"),
+    ResourceLocation.of("modid", "remove_axe"),
+    new ModificationEvent() {
+        @Override
+        public @NotNull JsonElement run(JsonElement elem) {
+            JsonObject object = elem.getAsJsonObject();
+            JsonArray values = object.getAsJsonArray("values");
+            List<JsonElement> asList = values.asList();
+            for (int i = 0; i < asList.size(); i++) {
+                JsonElement value = asList.get(i);
+                if (value.getAsString().equals("minecraft:diamond_axe")) {
+                    values.remove(i);
+                    return elem;
+                }
+            }
+            return elem;
+        }
+
+        @Override
+        public int ordinal() {
+            return 0;
+        }
+    }
 );
 ```
 
@@ -369,7 +428,8 @@ The returned boolean, if true, means an event was found and removed or could not
 
 ## Debugging
 
-With all of those events, it can become difficult to make sure everything is running as intended. There are three debug states for Mixson which are stored as the enum `DebugMode` inside of `Mixson`:
+With all of those events, it can become difficult to make sure everything is running as intended. There are three debug
+states for Mixson which are stored as the enum `DebugMode` inside of `Mixson`:
 ```java
 enum DebugMode {
     OFF,
@@ -381,13 +441,20 @@ To change the state of Mixson, use the following method:
 ```java
     void setDebugMode(Mixson.DebugMode debugMode)
 ```
-Note that the debug state is applied to all events, not just the events in the mod that Mixson was bundled with. How Mixson responds to a state is dependent on the ordinal of the state, not just the state itself. This means that setting the state to the value with than ordinal of 2 will also inherit the behaviors of the first and second ordinals.
+Note that the debug state is applied to all events, not just the events in the mod that Mixson was bundled with. How
+Mixson responds to a state is dependent on the ordinal of the state, not just the state itself. This means that setting
+the state to the value with than ordinal of 2 will also inherit the behaviors of the first and second ordinals.
 
 ### OFF
 this is the default state. No information is extra information is displayed.
 
 ### LOG
-this state sends extra information to the log. There will be two message types, registering and running. Registering messages are sent when an event is registered. It will output the type of event, `eventId`, `resourceId`, and `priority`. Running messages are sent when an event finds its associated resource and attempts to run. This message does *not* indicate anything about the success or output of the event. The message will output the general type of event, `eventId`, and `resourceId`. In this case, "general type" is referring to how both `AdvancedModificationEvent` and `ModificationEvent` are of type `MixsonEventTypes.Modification`. The running messages cannot display whether an event is being run with advanced references.
+this state sends extra information to the log. There will be two message types, registering and running. Registering
+messages are sent when an event is registered. It will output the type of event, `eventId`, `resourceId`, and
+`priority`. Running messages are sent when an event finds its associated resource and attempts to run. This message does
+*not* indicate anything about the success or output of the event. The message will output the type of event,
+`eventId`, and `resourceId`. The type of the event is retrieved through the method `BaseEvent#getName`. Events can be
+given special names by overriding this method for easier debugging.
 
 #### LOG Examples
 Registering Message
@@ -415,7 +482,15 @@ In this example, it will be assumed that there are two events associated with `m
 
 ## Changelog
 
-### **V:0.1.3**
+### <u> **V:0.1.4** </u>
+- Added ordinals to events
+- Added tags and blockstates to resource discovery
+- Fixed Mixson entrypoint loading incorrectly (quilt)
+
+### V:0.1.3.1 (Fabric HotFix)
+- Fixed only half of 0.1.3 being uploaded to the repo
+
+### V:0.1.3
 - Removed internal reference events from being exported with the EXPORT debug mode
 
 ### V:0.1.2
