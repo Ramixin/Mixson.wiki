@@ -78,6 +78,7 @@ Here are some notable translations:
 - [Error Handling](https://github.com/Ramixin/Mixson/wiki#error-handling)
 - [Registering an Advanced Modification Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-modification-event)
     - [Example](https://github.com/Ramixin/Mixson/wiki#advanced-modification-example)
+- [Using ordinals](https://github.com/Ramixin/Mixson/wiki#using-ordinals)
 - [Registering a Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-a-creation-event)
     - [Example](https://github.com/Ramixin/Mixson/wiki#creation-example)
 - [Registering an Advanced Creation Event](https://github.com/Ramixin/Mixson/wiki#registering-an-advanced-creation-event)
