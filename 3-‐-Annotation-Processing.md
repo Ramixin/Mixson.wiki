@@ -9,20 +9,36 @@ entrypoint for Fabric/Quilt, could be processed.
 ## Adding Classes to the Processor
 The exact details of implementation vary depending on the mod loader.
 
-### Fabric / Quilt
-For Fabric and Quilt, the class names will be listed in the metadata json file (`fabric.mod.json` or `quilt.mod.json`).
+### Fabric
+For Fabric, the class names will be listed in the metadata json file (`fabric.mod.json`).
 Insert the following into the file under the root object:
 ```json
 {
   ...
   "custom": {
     "mixsonAPT": [
+        "path.to.the.Class"
     ]
   }
   ...
 }
 ```
 The fully qualified names of the classes to be processed will be put into the `mixsonAPT` array similarly to how the
+entrypoint classes are defined.
+
+### Quilt
+The Quilt location for declaring classes to be processed is in the meta .json file (`quilt.mod.json`).
+Insert the following into the file under the root object:
+```json
+{
+  ...
+  "mixson": [
+        "path.to.the.Class"
+    ]
+  ...
+}
+```
+The fully qualified names of the classes to be processed will be put into the `mixson` array similarly to how the
 entrypoint classes are defined.
 
 ### NeoForge
