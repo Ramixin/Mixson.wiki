@@ -1,6 +1,5 @@
-**# This wiki page is for version: V:0.2.0
+# This wiki page is for version: V:0.2.0
 
----**
 # Inline Events
 
 ## Registering a Modification Event
