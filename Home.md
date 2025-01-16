@@ -7,13 +7,12 @@ deleted at runtime through an event-based system.
 
 ## Supported MC Versions
 
-| MC Version      | Quilt Version    | Fabric Version    | NeoForge Version     |
-|-----------------|------------------|-------------------|----------------------|
-| 1.21.4          | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅ `v0.2.0-neoforge`  |
-| 1.21.1 - 1.21.3 | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅  `v0.2.0-neoforge` |
-| 1.21            | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ❌  Incompatible      |
-| 1.20 - 1.20.6   | ✅ `v0.2.0-quilt` | ❌  Incompatible   | ❌  Incompatible      |
-| < 1.20          | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible      |
+| MC Version    | Quilt Version    | Fabric Version    | NeoForge Version     |
+|---------------|------------------|-------------------|----------------------|
+| 1.21.4        | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅ `v0.2.0-neoforge`  |
+| 1.21 - 1.21.3 | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅  `v0.2.0-neoforge` |
+| 1.20 - 1.20.6 | ✅ `v0.2.0-quilt` | ❌  Incompatible   | ❌  Incompatible      |
+| < 1.20        | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible      |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
 That means no new content was added, and the new version was just a hotfix for that branch of the repo.
