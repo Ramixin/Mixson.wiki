@@ -195,7 +195,8 @@ private static boolean deleteDiamondBlockModel() {
 ## The Generator
 Sometimes, the resources that are going to be modified may not be known until runtime. To allow `resourceId`s and
 `eventId`s to be generated at runtime, events leverage the generative system. In this system, events call methods marked
-with the `@Generator` annotation to load what resources they are to be assigned to.
+with the `@Generator` annotation to load what resources they are to be assigned to. Note that the generator is only run
+once during generation and never again.
 
 The `@Generator` method is to be applied to a method that takes a single parameter of type `GeneratorContext` and return
 type `void`.
@@ -245,9 +246,9 @@ Each registration annotation has an associated generative annotation:
 ```
 Instead of taking in `resourceId` and `eventId`, generative events take in a `generatorId` (as `value`).
 
-Below is the definition of the `GenerativeModificationEvent`:
+Below is the definition of the `@GenerativeModificationEvent`:
 ```java
-public @interface GenerativeDeletionEvent {
+public @interface GenerativeModificationEvent {
 
     String value();
 
