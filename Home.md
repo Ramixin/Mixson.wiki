@@ -9,8 +9,8 @@ deleted at runtime through an event-based system.
 
 | MC Version      | Quilt Version    | Fabric Version    | NeoForge Version     |
 |-----------------|------------------|-------------------|----------------------|
-| 1.21.4          | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅ `v0.1.5-neoforge`  |
-| 1.21.1 - 1.21.3 | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅  `v0.1.5-neoforge` |
+| 1.21.4          | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅ `v0.2.0-neoforge`  |
+| 1.21.1 - 1.21.3 | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅  `v0.2.0-neoforge` |
 | 1.21            | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ❌  Incompatible      |
 | 1.20 - 1.20.6   | ✅ `v0.2.0-quilt` | ❌  Incompatible   | ❌  Incompatible      |
 | < 1.20          | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible      |
