@@ -17,7 +17,7 @@ Insert the following into the file under the root object:
   ...
   "custom": {
     "mixsonAPT": [
-        "path.to.the.Class"
+      "path.to.the.Class"
     ]
   }
   ...
@@ -33,8 +33,8 @@ Insert the following into the file under the root object:
 {
   ...
   "mixson": [
-        "path.to.the.Class"
-    ]
+    "path.to.the.Class"
+  ]
   ...
 }
 ```
@@ -43,7 +43,16 @@ entrypoint classes are defined.
 
 ### NeoForge
 
-V:0.2.0 has not yet been released for NeoForge.
+The NeoForge location for declaring classes to be processed is in the `neoforge.mods.toml` file.
+Insert the following into the file:
+```toml
+[[mixson]]
+config = [
+    "path.to.the.Class"
+]
+```
+The fully qualified names of the classes to be processed will be put into the `config` array of strings under the
+"Mixson" header.
 
 ## Notes on valid methods for events
 Events should only ever be applied to implemented, static methods. This means the method cannot be abstract or
