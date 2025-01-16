@@ -46,10 +46,12 @@ entrypoint classes are defined.
 The NeoForge location for declaring classes to be processed is in the `neoforge.mods.toml` file.
 Insert the following into the file:
 ```toml
+...
 [[mixson]]
 config = [
     "path.to.the.Class"
 ]
+...
 ```
 The fully qualified names of the classes to be processed will be put into the `config` array of strings under the
 "Mixson" header.
