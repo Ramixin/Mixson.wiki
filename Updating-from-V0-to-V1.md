@@ -29,7 +29,7 @@ Mixson.registerModificationEvent(
 ```
 ### Updated Example
 ```java
-Mixson.registerModificationEvent(
+Mixson.registerEvent(
         Mixson.DEFAULT_PRIORITY,
         "models/item/netherite_chestplate",
         "modid:testevent",
