@@ -1,4 +1,4 @@
-# This wiki page is for version: V:0.2.0
+# This wiki page is for version: V:1.0.0
 
 ---
 # Mixson
@@ -7,61 +7,22 @@ deleted at runtime through an event-based system.
 
 ## Supported MC Versions
 
-| MC Version    | Quilt Version    | Fabric Version    | NeoForge Version     |
-|---------------|------------------|-------------------|----------------------|
-| 1.21.4        | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅ `v0.2.0-neoforge`  |
-| 1.21 - 1.21.3 | ✅ `v0.2.0-quilt` | ✅ `v0.2.0-fabric` | ✅  `v0.2.0-neoforge` |
-| 1.20 - 1.20.6 | ✅ `v0.2.0-quilt` | ❌  Incompatible   | ❌  Incompatible      |
-| < 1.20        | ❌  Incompatible  | ❌  Incompatible   | ❌  Incompatible      |
+| MC Version    | Quilt Version   | Fabric Version  | NeoForge Version |
+|---------------|-----------------|-----------------|------------------|
+| 1.21.4        | ✅ `v1.0.0`      | ✅ `v1.0.0`      | ✅ `v1.0.0`       |
+| 1.21 - 1.21.3 | ✅ `v1.0.0`      | ✅ `v1.0.0`      | ✅  `v1.0.0`      |
+| 1.20 - 1.20.6 | ✅ `v1.0.0`      | ❌  Incompatible | ❌  Incompatible  |
+| < 1.20        | ❌  Incompatible | ❌  Incompatible | ❌  Incompatible  |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
 That means no new content was added, and the new version was just a hotfix for that branch of the repo.
 
-## Notes on specific Loaders
-
-### Fabric
-
-There are no notes for fabric users.
-
-### NeoForge
-
-This wiki was written using the Yarn mappings for Fabric. Please see the section "Notes on Code Snippets."
-
-### Quilt
-
-As stated in the NeoForge section above, this wiki was written with the Yarn mappings, so please see the section "Notes on Code Snippets."
-Also, due to how slow Quilt is to load their entrypoints, Mixson events should not be registered in the `ModInitializer` entrypoint. Instead,
-Mixson provides an entrypoint through the interface `MixsonInitializer` which runs at the proper time.
-
-Example entrypoint:
-```java
-public class TestModInitializer implements MixsonInitializer {
-
-    @Override
-    public void onInitialize(ModContainer mod) {
-        // Register events here
-    }
-}
-
-```
-Note that there is nothing special about this entrypoint other than its timing, so anything can be used in this entrypoint for early loading
-
-These entrypoints are put in the `quilt.mod.json` like any other:
-```json
-{
-  "schema_version": 1,
-  "quilt_loader": {
-    ...
-    "entrypoints": {
-      "mixson": "net.ramixin.mixson.TestModInitializer"
-    },
-    ...
-}
-```
-
 ## Notes on the Format of the Wiki Page
 
-This page is designed to inform the user about how to use Mixson, not to hit a word limit. Parameters and other features are not re-explained in each section. It is highly suggested to read the entire wiki page up to your desired section to fully understand the scope of it. The wiki page will also always reflect the features of the most recent release. If the user wishes to use an older version, refer to the changelog to see what features are not available.
+This page is designed to inform the user about how to use Mixson, not to hit a word limit. Parameters and other features
+are not re-explained in each section. It is highly suggested to read the entire wiki page up to your desired section to
+fully understand the scope of it. The wiki page will also always reflect the features of the most recent release. If
+the user wishes to use an older version, refer to the changelog to see what features are not available.
 
 ## Notes on Code Snippets
 
@@ -70,16 +31,25 @@ before they can be directly copied and pasted.
 
 ## Finally, The Content
 
-[The Need To Know](https://github.com/Ramixin/Mixson-Fabric/wiki/1-%E2%80%90-The-Need-To-Know): Essential information on how the system works
+[The Need to Know](): The primary object of the Mixson system
 
-[Inline Calls](https://github.com/Ramixin/Mixson-Fabric/wiki/2-%E2%80%90-Inline-Calls): Registering events in methods
+[The Event Context](): The primary object of the Mixson system
 
-[Annotation Processing](https://github.com/Ramixin/Mixson-Fabric/wiki/3-%E2%80%90-Annotation-Processing): Registering events with annotations
+[Inline Calls](): Registering events in methods
+
+[Annotation Processing](): Registering events with annotations
 
 ---
 ## Changelog
 
-### <u>**V:0.2.0**</u>
+### <u>**V:1.0.0**</u>
+- Rewrote the mod
+- Allowed event registration during event processes
+- Added runtime events
+- Added wildcard modifiers
+- Redid the mod icon
+
+### V:0.2.0
 - Added annotation processing
 
 ### V:0.1.5
