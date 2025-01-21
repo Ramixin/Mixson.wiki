@@ -31,13 +31,13 @@ before they can be directly copied and pasted.
 
 ## Finally, The Content
 
-[The Need to Know](): The primary object of the Mixson system
+[The Need to Know](https://github.com/Ramixin/Mixson-Fabric/wiki/1-The-Need-To-Know): The primary object of the Mixson system
 
-[The Event Context](): The primary object of the Mixson system
+[The Event Context](https://github.com/Ramixin/Mixson-Fabric/wiki/2-The-Event-Context): The primary object of the Mixson system
 
-[Inline Calls](): Registering events in methods
+[Inline Calls](https://github.com/Ramixin/Mixson-Fabric/wiki/3-Inline-Calls): Registering events in methods
 
-[Annotation Processing](): Registering events with annotations
+[Annotation Processing](https://github.com/Ramixin/Mixson-Fabric/wiki/4-Annotation-Processing): Registering events with annotations
 
 ---
 ## Changelog
