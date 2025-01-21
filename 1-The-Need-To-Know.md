@@ -88,7 +88,7 @@ enum DebugMode {
 ```
 To change the state of Mixson, use the following method:
 ```java
-void setDebugMode(Mixson.DebugMode debugMode);
+void setDebugMode(DebugMode debugMode);
 ```
 Note that the debug state is applied to all events, not just the events in the mod that Mixson was bundled with. How
 Mixson responds to a state is dependent on the ordinal of the state, not just the state itself. This means that setting
