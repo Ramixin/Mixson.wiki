@@ -1,4 +1,4 @@
-# This wiki page is for version: V:0.2.0
+# This wiki page is for version: V:1.0.0
 
 ---
 # The Need to Know
@@ -11,9 +11,30 @@ demonstrate any direct implementations of these due to their implementation vary
 Unlike Mixins, Mixson events are only run when the given resource the event is targeting is being loaded. Examples of
 those times would be on world load, on /reload, and on F3+T. This means that events are not necessarily run in the order
 they are defined if they are for different resource locations (Ex. `models/item/crossbow` and 'enchantment/multishot').
-Each of these events has a `resourceId` and an `eventId`. The `resourceId` specifies what resource is to be altered
-while the `eventId` is an identifier Mixson will use for managing the events as well as for debugging.
+Each of these events has a `resourceId` and an `EventName`. The `resourceId` specifies what resource is to be altered
+while the `EventName` is used for representing the event outside internal works.
 
+## The Runtime
+The wiki pages will use the word "runtime" in many places when talking about resource availability as well as for when
+things occur. The `MixsonRuntime` is an internal object declared when a new resource type is loaded. This object makes
+sure events can be registered during the processing of other events as well as cleaning up objects, such as
+`BuiltResourceReferences`, when processing has completed. Runtimes are separate from one another, so if the resource
+type `models/item` and `models/block` start at the same time, events from one runtime will not alter the event queue of
+the other.
+
+## The MixsonEvent
+All events in Mixson leverage the `MixsonEvent` interface. The interface is defined as follows:
+```java
+public interface MixsonEvent {
+    
+    void runEvent(EventContext context);
+
+    default int ordinal() {
+        return -1;
+    }
+}
+```
+The interface is a `FunctionalInterface`, meaning it can be represented with a lambda expression.
 
 ### Priority
 Each event has a priority value to specify how early in the resource type loading the event should be run. The
@@ -22,12 +43,18 @@ with a higher priority value.
 
 ## Error Handling
 By default, Mixson will deadlock or crash the game in the middle of reloading the resources when an event fails. The
-failure message will match the pattern below:
+failure message should match the pattern below:
 ```
-Failed to modify json file 'minecraft:file/path' with event 'modid:eventid'
+Failed to interact with json file '[resourceId]' with event '[eventName]'
 ```
 This message will be followed by the full error stack trace as well as the exception and message that causes the event
 failure.
+
+There is a separate failure message for when a resource reference fails:
+```
+Failed to capture json file '[resourceId]' for reference '[referenceId]'
+```
+An issue report should be created if this error is discovered.
 
 However, the error can be sent to the log without the exception if the event was registered with the `failSilently`
 parameter set to true. Note that this will only work if the error is in the application of the modification. If the
@@ -43,25 +70,10 @@ By default, the default ordinal value is `-1`, which means that the event is run
 The order in which resources are processes is determined by their priority in the resourcepack / datapack selector menu.
 For mods, this order is determined by when the mod is loaded.
 
-## The Base Event
-
-The entire Mixson system uses interfaces to make handling multiple event types much easier. All of these interfaces
-inherit from one primary interface: `BaseEvent`. The definition is as follows:
-```java
-interface BaseEvent<T> {
-    default int ordinal() {
-        return -1;
-    }
-
-    String getName();
-
-    ...
-}
-```
-This interface has two methods of use to the user: `BaseEvent#ordinal` and `BaseEvent#getName`. The `BaseEvent#ordinal`
-behaves exact as discussed in the "Using Ordinals" section. The method `BaseEvent#getName` is another method that
-could be used for debugging. For an explanation on how this is utilized, see the "Log" division of the section
-"Debugging."
+## Using Wildcard Modifiers
+The `resourceId` can have a wildcard (`*`) to specify that the event should be run on all resources found in that
+directory. For instance, the identifier `models/item/*` or `models/item*` will run the provided event on all resources
+found in the `models/item/` directory.
 
 ## Debugging
 
@@ -76,7 +88,7 @@ enum DebugMode {
 ```
 To change the state of Mixson, use the following method:
 ```java
-    void setDebugMode(Mixson.DebugMode debugMode)
+void setDebugMode(Mixson.DebugMode debugMode);
 ```
 Note that the debug state is applied to all events, not just the events in the mod that Mixson was bundled with. How
 Mixson responds to a state is dependent on the ordinal of the state, not just the state itself. This means that setting
@@ -93,19 +105,14 @@ messages are sent when an event is registered. It will output the type of event,
 `eventId`, and `resourceId`. The type of the event is retrieved through the method `BaseEvent#getName`. Events can be
 given special names by overriding this method for easier debugging.
 
-The template for a log message is as follows:
-```
-(Mixson) Registering [eventName] Event '[eventId]' on resource '[resourceId]' with priority [priority]
-```
-
-#### LOG Examples
+#### LOG Output Templates
 Registering Message
 ```
-(Mixson) Registering Advanced Modification Event 'testmod:testevent' on resource 'minecraft:models/item/netherite_chestplate' with priority 1000
+Registering '[eventName]' on resource '[resourceId]' with priority [priority]
 ```
 Running Message
 ```
-(Mixson) Running Modification Event 'testmod:testevent.json' on resource 'minecraft:models/item/netherite_chestplate.json'
+Running '[eventName]' on resource '[resourceId]'
 ```
 
 ### EXPORT
@@ -124,11 +131,11 @@ Another debugging tool is the Mixson command. For Fabric and Quilt users, the re
 feature. The `/Mixson` is available on both the server and client. When run, it will dump a report that states what
 events ran, how many times, and on how many files into the log. The report will resemble as follows:
 ```java
-event id                         | Calls | File Operations
+Event ID                        | Calls | File Operations
 ----------------------------------------------------------
-modid:change_axe_tag.json        | 1     | 2
-modid:modify_wooden_pickaxe.json | 1     | 1
-modid:modify_golden_pickaxe.json | 1     | 1
+change axe tag                  | 1     | 2
+modify wooden pickaxe           | 1     | 1
+modify golden pickaxe           | 1     | 1
 ----------------------------------------------------------
 ```
 The `Calls` section refers to how many times the resource the event targets was discovered which lead to a triggering of
@@ -142,10 +149,10 @@ counts will continue to add onto one another as reloads occur.
 
 To remove a declared event, use the following method:
 ```java
-    boolean removeEvent(Identifier eventId)
+boolean removeEvent(UUID uuid);
 ```
-The method takes in the `eventId` given to the event when it was declared and returns a boolean.
-The returned boolean, if `true`, means an event was found and removed or could not be found if `false`.
+The method takes in the `uuid` assigned to the event during registration and returns a `boolean`.
+The returned `boolean`, if `true`, means the event was found and removed or could not be found if `false`.
 
 ## The Referencing System
 The referencing system allows events to capture the values of other resources to assist in their task. An example of
@@ -154,24 +161,24 @@ Although the event could explicitly change the texture with a string literal, th
 netherite chestplate's model changes. The referencing system will allow a copy of the netherite chestplate model to be
 provided.
 
-The `BuiltResourceReference` is an instance of a referenced resource that is provided to an event.
-The object is defined as follows:
+The referencing system starts through creating an instance of `ResourceReference`. `ResourceReference` takes in three
+required parameters and one optional one:
 ```java
-    JsonElement consume()
+ResourceReference(int priority, String resourceId, String referenceId, int ordinal);
+ResourceReference(int priority, String resourceId, String referenceId);
 ```
-This method will provide a copy of the referenced resource. Note that modifying the reference *will not* modify the
-resource. Also note that the `BuiltResourceReference` discards the reference value once the method is called, and it is
-only replenished on the next reload cycle. If the method is called before the reference was provided the resource, the
-method will throw a `MixsonError`. An event can also have references to the same file it is attempting to change.
+The `resourceId` is the identifier for the resource the reference is to copy. The `referenceId` is the identifier that
+will be used to retrieve a `BuiltResourceReference` from the `EventContext` during runtime. Note that using the same
+instance of `ResourceReference` for multiple events will not cause any issues.
 
-The implementation of defining a reference varies depending on how the event is registered. Generally, a reference has
-three fields: `priority`, `resourceId`, `referenceId`. 
+The `BuiltResourceReference` is an instance of a referenced resource that is provided to an event.
 
-`priority` acts exact as specified in the section "Priority."
-**The priority of a reference MUST be less than the event's. If not, the reference will always fail**.
-
-`resourceId` specifies the resource that is to be referenced.
-
-`referenceId` acts like `eventId` in the sense that it is used internally for handling events as well as for debugging.
-However, the `referenceId` may also be required to retrieve the `BuiltResourceEvent` for the event depending on the
-implementation.
+The object has a single method of use to the user:
+```java
+Optional<JsonElement> retrieve();
+```
+This method will provide the referenced resource. Note that modifying the reference may lead to undefined behavior. The
+`Optional<JsonElement>` will only be empty if the reference had not been fulfilled either due to it being pointed to a
+nonexistent resource, or the priority of the reference is greater than the event, meaning the reference will get filled
+after the event gets processed. The `JsonElement` is not discarded since a reference may be used multiple times if a
+wildcard modifier is ued.
