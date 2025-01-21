@@ -9,8 +9,8 @@ deleted at runtime through an event-based system.
 
 | MC Version    | Quilt Version   | Fabric Version  | NeoForge Version |
 |---------------|-----------------|-----------------|------------------|
-| 1.21.4        | ✅ `v1.0.0`      | ✅ `v1.0.0`      | ✅ `v1.0.0`       |
-| 1.21 - 1.21.3 | ✅ `v1.0.0`      | ✅ `v1.0.0`      | ✅  `v1.0.0`      |
+| 1.21.4        | ✅ `v1.0.0`      | ✅ `v1.0.0.1`    | ✅ `v1.0.0`       |
+| 1.21 - 1.21.3 | ✅ `v1.0.0`      | ✅ `v1.0.0.1`    | ✅  `v1.0.0`      |
 | 1.20 - 1.20.6 | ✅ `v1.0.0`      | ❌  Incompatible | ❌  Incompatible  |
 | < 1.20        | ❌  Incompatible | ❌  Incompatible | ❌  Incompatible  |
 
@@ -41,6 +41,9 @@ before they can be directly copied and pasted.
 
 ---
 ## Changelog
+
+### V:1.0.0.1 (Fabric Hotfix)
+- Fixed `GenerativeMixsonEvent` annotation being discarded at runtime
 
 ### <u>**V:1.0.0**</u>
 - Rewrote the mod
