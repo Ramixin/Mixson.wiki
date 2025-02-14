@@ -1,4 +1,4 @@
-# This wiki page is for version: V:1.0.0
+# This wiki page is for version: V:1.1.0
 
 # Inline Events
 
@@ -34,10 +34,14 @@ public class TestModInitializer implements MixsonInitializer {
 
 There are three methods for registering simple events:
 ```java
-UUID registerEvent(int priority, String resourceId, String eventName, MixsonEvent event, ResourceReference... references)
+UUID registerEvent(int priority, String resourceId, String eventName, MixsonEvent<JsonElement> event, ResourceReference... references)
 
-UUID registerEvent(int priority, String resourceId, String eventName, MixsonEvent event, boolean silentlyFail, ResourceReference... references)
+UUID registerEvent(int priority, String resourceId, String eventName, MixsonEvent<JsonElement> event, boolean silentlyFail, ResourceReference... references)
+
+<T> UUID registerEvent(MixsonCodec<T> codec, int priority, String resourceId, String eventName, MixsonEvent<T> event, boolean silentlyFail, ResourceReference... references)
 ```
+Note that the third method is intended for custom resource type handling. For more details, see page "MixsonCodecs".
+
 The `resourceId` is the resource the event will be operating on. This supports wildcard modifiers.
 
 The registration methods return a `UUID` which is the internal identifier for the event. This id can be used for removing
@@ -50,7 +54,7 @@ Below is an example event that changes the texture on the diamond chestplate to 
 Mixson.registerModificationEvent(
         "models/item/diamond_chestplate",
         "test event",
-        (context) -> {
+        (context) -> { // EventContext<JsonElement>
             JsonElement elem = context.getFile();
             JsonObject textures = elem.getAsJsonObject().getAsJsonObject("textures");
             textures.addProperty("layer0", "minecraft:item/netherite_chestplate");
