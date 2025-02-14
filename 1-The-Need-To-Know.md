@@ -25,9 +25,9 @@ the other.
 ## The MixsonEvent
 All events in Mixson leverage the `MixsonEvent` interface. The interface is defined as follows:
 ```java
-public interface MixsonEvent {
+public interface MixsonEvent<T> {
     
-    void runEvent(EventContext context);
+    void runEvent(EventContext<T> context);
 
     default int ordinal() {
         return -1;
@@ -35,6 +35,9 @@ public interface MixsonEvent {
 }
 ```
 The interface is a `FunctionalInterface`, meaning it can be represented with a lambda expression.
+
+Events registered with the default codec, meaning without specifying otherwise during declaration, will always have the type
+`JsonElement`. For more details on codecs. See the page "MixsonCodecs".
 
 ### Priority
 Each event has a priority value to specify how early in the resource type loading the event should be run. The
