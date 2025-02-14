@@ -1,4 +1,4 @@
-# This wiki page is for version: V:1.0.0
+# This wiki page is for version: V:1.1.0
 
 ---
 # Mixson
@@ -9,9 +9,9 @@ deleted at runtime through an event-based system.
 
 | MC Version    | Quilt Version   | Fabric Version  | NeoForge Version |
 |---------------|-----------------|-----------------|------------------|
-| 1.21.4        | ✅ `v1.0.0`      | ✅ `v1.0.0.1`    | ✅ `v1.0.0`       |
-| 1.21 - 1.21.3 | ✅ `v1.0.0`      | ✅ `v1.0.0.1`    | ✅  `v1.0.0`      |
-| 1.20 - 1.20.6 | ✅ `v1.0.0`      | ❌  Incompatible | ❌  Incompatible  |
+| 1.21.4        | ✅ `v1.1.0`      | ✅ `v1.1.0`    | ✅ `v1.1.0`       |
+| 1.21 - 1.21.3 | ✅ `v1.1.0`      | ✅ `v1.1.0`    | ✅  `v1.1.0`      |
+| 1.20 - 1.20.6 | ✅ `v1.1.0`      | ❌  Incompatible | ❌  Incompatible  |
 | < 1.20        | ❌  Incompatible | ❌  Incompatible | ❌  Incompatible  |
 
 Note that the fourth number in the versioning X.X.X.X, if present, is loader-specific.
@@ -31,7 +31,7 @@ before they can be directly copied and pasted.
 
 ## Finally, The Content
 
-[The Need to Know](https://github.com/Ramixin/Mixson-Fabric/wiki/1-The-Need-To-Know): The primary object of the Mixson system
+[The Need to Know](https://github.com/Ramixin/Mixson-Fabric/wiki/1-The-Need-To-Know): The basic information
 
 [The Event Context](https://github.com/Ramixin/Mixson-Fabric/wiki/2-The-Event-Context): The primary object of the Mixson system
 
@@ -39,13 +39,19 @@ before they can be directly copied and pasted.
 
 [Annotation Processing](https://github.com/Ramixin/Mixson-Fabric/wiki/4-Annotation-Processing): Registering events with annotations
 
+[Mixson Codecs](https://github.com/Ramixin/Mixson-Fabric/wiki/5-Mixson-Codecs): Using custom resource codecs
+
 ---
 ## Changelog
+
+### <u>**V:1.1.0**</u>
+- Added Resource Codecs
+- Fixed missing debug hooks
 
 ### V:1.0.0.1 (Fabric Hotfix)
 - Fixed `GenerativeMixsonEvent` annotation being discarded at runtime
 
-### <u>**V:1.0.0**</u>
+### V:1.0.0
 - Rewrote the mod
 - Allowed event registration during event processes
 - Added runtime events
