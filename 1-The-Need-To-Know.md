@@ -1,4 +1,4 @@
-# This wiki page is for version: V:1.0.0
+# This wiki page is for version: V:1.1.0
 
 ---
 # The Need to Know
@@ -116,7 +116,10 @@ Running '[eventName]' on resource '[resourceId]'
 ```
 
 ### EXPORT
-This state will save a copy of a resource after each event associated with it runs. These copies are saved to the `.mixson` inside of the Minecraft game directory. Inside this directory will be directories. These directories will be named the resource that at least one event was associated with. Inside of these directories will be the individual json files for each event.
+This state will save a copy of a resource after each event associated with it runs. These copies are saved to the
+`.mixson` inside of the Minecraft game directory. Inside this directory will be directories. These directories will be
+named the resource that at least one event was associated with. Inside of these directories will be the individual
+files for each event.
 
 #### EXPORT Example
 In this example, it will be assumed that there are two events associated with `minecraft:models/item/iron_chestplate`. Their ids will be `modid:testevent` and `secondid:otherevent`. The follow is a visual of the folder path:
@@ -156,7 +159,7 @@ The returned `boolean`, if `true`, means the event was found and removed or coul
 
 ## The Referencing System
 The referencing system allows events to capture the values of other resources to assist in their task. An example of
-this would be an event that aims to copy the texture from the netherite chestplate to the diamond chestplate model. 
+this would be an event that aims to copy the texture from the netherite chestplate to the diamond chestplate model.
 Although the event could explicitly change the texture with a string literal, the textures would not match if the
 netherite chestplate's model changes. The referencing system will allow a copy of the netherite chestplate model to be
 provided.
@@ -175,10 +178,13 @@ The `BuiltResourceReference` is an instance of a referenced resource that is pro
 
 The object has a single method of use to the user:
 ```java
-Optional<JsonElement> retrieve();
+Optional<T> retrieve();
 ```
+Note that the type `T` is a generic type. Events registered with the default codec will always have the type
+`JsonElement`. For more details on codecs. See the page "MixsonCodecs".
+
 This method will provide the referenced resource. Note that modifying the reference may lead to undefined behavior. The
-`Optional<JsonElement>` will only be empty if the reference had not been fulfilled either due to it being pointed to a
+`Optional<T>` will only be empty if the reference had not been fulfilled either due to it being pointed to a
 nonexistent resource, or the priority of the reference is greater than the event, meaning the reference will get filled
-after the event gets processed. The `JsonElement` is not discarded since a reference may be used multiple times if a
-wildcard modifier is ued.
+after the event gets processed. The `T` is not discarded since a reference may be used multiple times if a
+wildcard modifier is used.
